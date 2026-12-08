@@ -2,6 +2,8 @@
 
 TransferPath is a Java Swing desktop app for organizing a university transfer search. It keeps colleges, application tasks, deadlines, research notes, personal priorities, and location information together.
 
+![TransferPath dashboard preview](demo-dashboard.png)
+
 ## Features
 
 - **Dashboard:** Browse and search saved colleges, sort them, and see task progress and upcoming deadlines.
