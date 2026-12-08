@@ -6,22 +6,42 @@ TransferPath is a Java Swing desktop app for organizing a university transfer se
 
 ## Features
 
-- **Dashboard:** Browse and search saved colleges, sort them, and see task progress and upcoming deadlines.
-- **Transfer research:** Analyze a college transfer page and linked pages for eligibility, requirements, deadlines, fees, testing, and financial-aid information.
-- **Priorities:** Define weighted criteria and rate each college against them.
-- **Compare:** View college details and personalized fit scores side by side.
-- **Planner:** Track application tasks, due dates, urgent work, application deadlines, and estimated costs.
-- **Map:** View college locations and distance from a home city. Online map tiles and geocoding require an internet connection.
-- **Local persistence:** College records and preferences are saved in text files in the app's working folder.
+### Dashboard
+
+Keep the college list in one place. Search by college name or target major, sort by name, application deadline, or task progress, and see summary values for saved schools, average application progress, and the next upcoming deadline. College details can be opened from their dashboard entries.
+
+### Transfer research
+
+Enter a transfer-admissions URL to analyze the main page and up to five relevant linked pages. TransferPath collects available details about eligibility, application requirements, transfer credit, deadlines, application fees, testing, and financial aid. It keeps links to successfully reviewed pages and reports pages it could not read. Extracted requirements can also be used to suggest application tasks.
+
+### Priorities and personal fit
+
+Create your own criteria, such as location, cost, or campus life, and assign each a weight. Rate each college from 1 to 5 for the criteria that matter to you. The app calculates a weighted fit percentage using criteria you have rated, so unrated items do not count as zero. Your criteria and ratings can be edited as your priorities change.
+
+### Compare
+
+Review saved colleges together in a sortable table with target major, application deadline, days remaining, fee, status, application progress, and personal-fit score. Sort schools by name, deadline, fee, progress, or fit.
+
+### Planner
+
+See the next dated task, tasks due within seven days, later tasks, and tasks without due dates. The planner also lists each school's application deadline and summarizes expected application fees, helping you track both work and costs.
+
+### Map
+
+View college markers and select a school to focus the map and see its details. Enter a home city and state to compare distances. The map supports pan and zoom, uses built-in coordinates for known cities, and can look up other locations online. Online map tiles and geocoding require internet access; location results are cached locally.
+
+### Local data
+
+College records, tasks, ratings, research links, and preferences are stored in text files in the app's working folder. They are not sent to a TransferPath server. Map cache files are stored under the user's home directory.
 
 ## Try the app
 
 1. Run `run.bat` on Windows with a JDK installed.
-2. Add a college from the Dashboard. Enter details manually or analyze its transfer-admission webpage.
-3. Open **Priorities**, add criteria such as location or financial aid, then rate your colleges.
-4. Open **Compare** to review the weighted fit scores and sort the schools.
-5. Open **Planner** to review suggested application tasks and deadlines.
-6. Open **Map** to view locations. Enter a home city and state under Priorities to compare distances.
+2. Add a college on the Dashboard, either by entering its information or analyzing its transfer-admissions page.
+3. In **Priorities**, set your home city/state, define weighted criteria, and rate each school.
+4. Use **Compare** to sort schools and review their deadlines, progress, fees, and personal-fit scores.
+5. Use **Planner** to work through suggested tasks and see what is urgent or coming up.
+6. Open **Map** to explore college locations and distances from home.
 
 The repository intentionally does not include personal college or preference data. On first run, the app starts with an empty local list.
 
