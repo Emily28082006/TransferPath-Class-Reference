@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>TransferPath Class Reference</title>
+<style>body{font-family:Calibri,Arial,sans-serif;color:#222}h1{color:#16324f;border-bottom:2px solid #16324f}h2{color:#16324f}table{border-collapse:collapse;width:100%;margin-bottom:16px}th{background:#16324f;color:white;text-align:left}th,td{border:1px solid #abb3bc;padding:7px;vertical-align:top}.diagram{font-family:Consolas,monospace;background:#f4f6f8;border:1px solid #ccd3da;padding:12px}</style>
+</head><body>
+<h1>TransferPath - Class and System Reference</h1>
+<h2>System Flow Diagram</h2>
+<div class="diagram"><pre>                  +------------------+
+                  |      Main        |
+                  +--------+---------+
+                           |
+                           v
+                  +------------------+
+                  |  TransferPathGUI |
+                  +--------+---------+
+                           |
+       +-------------------+-------------------+
+       |                                       |
+       v                                       v
++-----------------+                    +----------------+
+| CollegeManager  |                    | UserPreferences|
++--------+--------+                    +--------+-------+
+         |                                      |
+         v                                      v
++-----------------+                    +----------------+
+| CustomHashTable |                    |   Criterion    |
++--------+--------+                    +----------------+
+         |
+         v
++-----------------+
+|     College     |
++--+------+-------+
+   |      |
+   v      v
+ ApplicationTask   CriterionRating   ResearchSource
+
+TransferPathGUI creates:
+DashboardPanel | PrioritiesPanel | ComparePanel | PlannerPanel | CollegeMapPanel
+
+CollegeMapPanel -> OpenStreetMapPanel -> LocationCoordinate
+                                      -> CityCoordinateLookup
+                                      -> DistanceCalculator
+
+Web research:
+WebPageReader -> TransferPageAnalyzer -> LinkExtractor -> HTMLTextExtractor
+                                          |
+                                          v
+TransferInfoExtractor -> TransferSnapshot -> College / ApplicationTask / ResearchSource
+</pre></div>
+
+<h2>Main Application</h2>
+<table><tr><th>Class</th><th>Functions</th><th>Connections</th></tr>
+<tr><td>Main</td><td>Application entry point. Creates the GUI on the Swing Event Dispatch Thread.</td><td>Creates TransferPathGUI.</td></tr>
+<tr><td>TransferPathGUI</td><td>Main JFrame and navigation controller. Loads data and switches between screens.</td><td>Owns CollegeManager and UserPreferences; creates all five screens and handles dialogs.</td></tr>
+<tr><td>NavButton</td><td>Custom navigation JButton with selected and hover states.</td><td>Used by TransferPathGUI navigation.</td></tr></table>
+
+<h2>Core Data Classes</h2>
+<table><tr><th>Class</th><th>Functions</th><th>Connections</th></tr>
+<tr><td>College</td><td>Stores college details, location, status, transfer information, tasks, ratings, and sources.</td><td>Contains ApplicationTask, CriterionRating, and ResearchSource lists.</td></tr>
+<tr><td>CollegeManager</td><td>Adds, searches, removes, counts, and retrieves colleges.</td><td>Contains CustomHashTable and is used by every main screen.</td></tr>
+<tr><td>CustomHashTable</td><td>Stores College objects using a name-based hash table with linked entries.</td><td>Used internally by CollegeManager.</td></tr>
+<tr><td>ApplicationTask</td><td>Stores task description, due date, and completion status.</td><td>Belongs to College; used by PlannerPanel and created by TaskExtractor.</td></tr>
+<tr><td>Criterion</td><td>Stores a priority name and percentage weight.</td><td>Belongs to UserPreferences and is used by PersonalFitCalculator.</td></tr>
+<tr><td>CriterionRating</td><td>Stores a college's 1-to-5 rating for a criterion.</td><td>Belongs to College; changed by PrioritiesPanel and used for personal-fit calculations.</td></tr>
+<tr><td>UserPreferences</td><td>Stores home location and personal-fit criteria.</td><td>Used by Priorities, Compare, and map classes.</td></tr>
+<tr><td>ResearchSource</td><td>Stores a research page title and URL.</td><td>Belongs to College or TransferSnapshot; persisted by CollegeFileManager.</td></tr>
+<tr><td>LocationCoordinate</td><td>Stores latitude and longitude.</td><td>Used by map and distance classes.</td></tr>
+<tr><td>WebLink</td><td>Stores a discovered URL, link text, and relevance score.</td><td>Returned by LinkExtractor and selected by TransferPageAnalyzer.</td></tr>
+<tr><td>TransferSnapshot</td><td>Temporary storage for extracted transfer details and research sources.</td><td>Created by TransferInfoExtractor and copied into College.</td></tr></table>
+
+<h2>User Interface Screens</h2>
+<table><tr><th>Class</th><th>Functions</th><th>Connections</th></tr>
+<tr><td>DashboardPanel</td><td>Displays college cards, search/sort controls, progress, and next deadline.</td><td>Uses CollegeManager and College; receives actions from TransferPathGUI.</td></tr>
+<tr><td>PrioritiesPanel</td><td>Creates, edits, deletes, and displays criteria and college ratings.</td><td>Uses UserPreferences, Criterion, CollegeManager, and CriterionRating.</td></tr>
+<tr><td>ComparePanel</td><td>Compares colleges and sorts by name, deadline, fee, progress, or personal fit.</td><td>Uses CollegeManager, UserPreferences, and PersonalFitCalculator.</td></tr>
+<tr><td>PlannerPanel</td><td>Organizes tasks and application deadlines into next, urgent, upcoming, and undated groups.</td><td>Uses CollegeManager, College, and ApplicationTask.</td></tr>
+<tr><td>CollegeMapPanel</td><td>Displays college details and provides the map screen.</td><td>Uses CollegeManager, UserPreferences, and OpenStreetMapPanel.</td></tr>
+<tr><td>OpenStreetMapPanel</td><td>Pans/zooms a map, downloads tiles, geocodes locations, caches results, and displays markers.</td><td>Uses CollegeManager, UserPreferences, LocationCoordinate, and CityCoordinateLookup.</td></tr></table>
+
+<h2>Persistence</h2>
+<table><tr><th>Class</th><th>Functions</th><th>Connections</th></tr>
+<tr><td>CollegeFileManager</td><td>Saves and loads colleges, tasks, ratings, sources, and location data.</td><td>Reads/writes transferpath_colleges.txt and CollegeManager.</td></tr>
+<tr><td>UserPreferencesFileManager</td><td>Saves and loads home location and criteria.</td><td>Reads/writes transferpath_preferences.txt and UserPreferences.</td></tr></table>
+
+<h2>Calculators and Utilities</h2>
+<table><tr><th>Class</th><th>Functions</th><th>Connections</th></tr>
+<tr><td>PersonalFitCalculator</td><td>Calculates normalized weighted fit scores and checks/counts ratings.</td><td>Uses Criterion, CriterionRating, College, and UserPreferences.</td></tr>
+<tr><td>DistanceCalculator</td><td>Calculates miles using the Haversine formula and formats distances.</td><td>Uses LocationCoordinate in the map screen.</td></tr>
+<tr><td>CityCoordinateLookup</td><td>Provides built-in coordinates for known cities.</td><td>Used by OpenStreetMapPanel.</td></tr>
+<tr><td>MotivationalQuoteManager</td><td>Returns random and alternating motivational quotes.</td><td>Used by DashboardPanel.</td></tr></table>
+
+<h2>Web Research Classes</h2>
+<table><tr><th>Class</th><th>Functions</th><th>Connections</th></tr>
+<tr><td>WebPageReader</td><td>Downloads HTML from a URL.</td><td>Used by TransferPageAnalyzer.</td></tr>
+<tr><td>HTMLTextExtractor</td><td>Converts HTML into readable text.</td><td>Used by TransferPageAnalyzer.</td></tr>
+<tr><td>LinkExtractor</td><td>Extracts relevant links and calculates relevance scores.</td><td>Creates WebLink objects for TransferPageAnalyzer.</td></tr>
+<tr><td>TransferPageAnalyzer</td><td>Downloads and combines information from relevant transfer pages and records sources/errors.</td><td>Uses WebPageReader, LinkExtractor, HTMLTextExtractor, and ResearchSource.</td></tr>
+<tr><td>TransferInfoExtractor</td><td>Extracts eligibility, requirements, deadlines, fees, testing, and financial aid.</td><td>Creates TransferSnapshot.</td></tr>
+<tr><td>TaskExtractor</td><td>Creates suggested application tasks from extracted requirements and testing text.</td><td>Creates ApplicationTask objects for College.</td></tr></table>
+
+<h2>Reusable UI Styling</h2>
+<table><tr><th>Class</th><th>Functions</th><th>Connections</th></tr>
+<tr><td>Theme</td><td>Central colors, fonts, borders, cards, and button styles.</td><td>Used throughout the application.</td></tr>
+<tr><td>RoundedButton</td><td>Custom styled JButton with rounded rendering.</td><td>Used throughout the GUI.</td></tr>
+<tr><td>RoundedPanel</td><td>Custom rounded JPanel.</td><td>Used in cards and panels.</td></tr>
+<tr><td>StatusPill</td><td>Rounded status indicator JLabel.</td><td>Used to display status values.</td></tr></table>
+
+<h2>Feature Connections</h2>
+<ul><li>College add/edit: TransferPathGUI -> College -> CollegeManager -> CustomHashTable -> CollegeFileManager.</li>
+<li>Dashboard: CollegeManager -> College/ApplicationTask -> DashboardPanel.</li>
+<li>Priorities: UserPreferences -> Criterion -> CriterionRating -> PrioritiesPanel.</li>
+<li>Personal fit: Priorities -> PersonalFitCalculator -> ComparePanel.</li>
+<li>Planning: CollegeManager -> College/ApplicationTask -> PlannerPanel.</li>
+<li>Map: College/UserPreferences -> geocoding -> LocationCoordinate -> DistanceCalculator.</li>
+<li>Research: TransferPageAnalyzer -> TransferInfoExtractor -> TransferSnapshot -> College/Task/Source.</li></ul>
+</body></html>
